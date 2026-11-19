@@ -1,0 +1,59 @@
+name: track
+
+# Takes one snapshot a day and commits data/snapshots.csv back to the repository.
+# Set what to track under Settings -> Secrets and variables -> Actions -> Variables:
+#   HASHTAGS  space-separated, e.g. "fitness running"
+#   CREATORS  space-separated usernames, e.g. "nasa natgeo"
+#   PAGES     pages per hashtag or creator (default 1)
+# With neither HASHTAGS nor CREATORS set, it tracks #fitness, nasa and natgeo.
+# The key goes in the repository secret OKDATA_API_KEY.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # every day at 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: track
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Take a snapshot
+        env:
+          OKDATA_API_KEY: ${{ secrets.OKDATA_API_KEY }}
+          HASHTAGS: ${{ vars.HASHTAGS }}
+          CREATORS: ${{ vars.CREATORS }}
+          PAGES: ${{ vars.PAGES || '1' }}
+        run: |
+          if [ -z "$OKDATA_API_KEY" ]; then
+            echo "::notice::Add an OKDATA_API_KEY repository secret to start tracking."
+            exit 0
+          fi
+          if [ -z "$HASHTAGS$CREATORS" ]; then HASHTAGS="fitness"; CREATORS="nasa natgeo"; fi
+          args=()
+          for tag in $HASHTAGS; do args+=(--hashtag "$tag"); done
+          for user in $CREATORS; do args+=(--creator "$user"); done
+          rc=0
+          python tracker.py "${args[@]}" --pages "$PAGES" --out data > "$RUNNER_TEMP/report.txt" || rc=$?
+          cat "$RUNNER_TEMP/report.txt"
+          { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - name: Commit the CSV
+        if: always()
+        run: |
+          [ -f data/snapshots.csv ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/snapshots.csv   # data/ is in .gitignore for local runs
+          git diff --cached --quiet && exit 0
+          git commit -m "data: TikTok snapshot $(date -u +%F)"
+          git pull --rebase
+          git push

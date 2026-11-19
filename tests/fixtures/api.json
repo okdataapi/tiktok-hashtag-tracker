@@ -1,0 +1,269 @@
+{
+ "runs": [
+  {
+   "run_at": "2026-11-18T08:00:00Z",
+   "hashtag": [
+    [
+     {
+      "id": "7300000000000000001",
+      "url": "https://www.tiktok.com/@fitwithmo/video/7300000000000000001",
+      "type": "video",
+      "text": "Leg day, but make it 20 minutes 🔥 #fitness",
+      "lang": "en",
+      "published_at": "2026-11-17T10:00:00.000Z",
+      "author": {
+       "id": "6801",
+       "username": "fitwithmo",
+       "name": "Fitwithmo"
+      },
+      "metrics": {
+       "views": 1000,
+       "likes": 80,
+       "comments": 4,
+       "shares": 1
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     },
+     {
+      "id": "7300000000000000002",
+      "url": "https://www.tiktok.com/@coachdee/video/7300000000000000002",
+      "type": "video",
+      "text": "Full body workout, no equipment.\n\nWarm up 5 min, then 4 rounds:\n- 12 squats\n- 10 push-ups\n- 30 s plank\nRest 60 s between rounds and finish with a slow stretch. Save this for later and tag someone who needs it today. #fitness #homeworkout #nogym #workoutplan #beginner",
+      "lang": "en",
+      "published_at": "2026-11-16T07:30:00.000Z",
+      "author": {
+       "id": "6802",
+       "username": "coachdee",
+       "name": "Coachdee"
+      },
+      "metrics": {
+       "views": 50000,
+       "likes": 4100,
+       "comments": 120,
+       "shares": 300
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ],
+    [
+     {
+      "id": "7300000000000000003",
+      "url": "https://www.tiktok.com/@sheetsfan/video/7300000000000000003",
+      "type": "video",
+      "text": "=HYPERLINK(\"x\") spreadsheet joke, \"quoted\" #fitness",
+      "lang": "en",
+      "published_at": "2026-11-15T12:00:00.000Z",
+      "author": {
+       "id": "6803",
+       "username": "sheetsfan",
+       "name": "Sheetsfan"
+      },
+      "metrics": {
+       "views": 300,
+       "likes": 20,
+       "comments": 1,
+       "shares": 0
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ]
+   ],
+   "creator": [
+    [
+     {
+      "id": "7300000000000000004",
+      "url": "https://www.tiktok.com/@trailkit/video/7300000000000000004",
+      "type": "video",
+      "text": "Two nights in the hills, what I packed #camping",
+      "lang": "en",
+      "published_at": "2026-11-14T09:30:00.000Z",
+      "author": {
+       "id": "6804",
+       "username": "trailkit",
+       "name": "Trailkit"
+      },
+      "metrics": {
+       "views": 2000,
+       "likes": 150,
+       "comments": 9,
+       "shares": 3
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     },
+     {
+      "id": "7300000000000000005",
+      "url": "https://www.tiktok.com/@trailkit/video/7300000000000000005",
+      "type": "video",
+      "text": "Stove test at 2,000 m",
+      "lang": "en",
+      "published_at": "2026-11-17T18:00:00.000Z",
+      "author": {
+       "id": "6805",
+       "username": "trailkit",
+       "name": "Trailkit"
+      },
+      "metrics": {
+       "likes": 2
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "run_at": "2026-11-19T08:00:00Z",
+   "hashtag": [
+    [
+     {
+      "id": "7300000000000000001",
+      "url": "https://www.tiktok.com/@fitwithmo/video/7300000000000000001",
+      "type": "video",
+      "text": "Leg day, but make it 20 minutes 🔥 #fitness",
+      "lang": "en",
+      "published_at": "2026-11-17T10:00:00.000Z",
+      "author": {
+       "id": "6801",
+       "username": "fitwithmo",
+       "name": "Fitwithmo"
+      },
+      "metrics": {
+       "views": 1500,
+       "likes": 120,
+       "comments": 6,
+       "shares": 2
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     },
+     {
+      "id": "7300000000000000002",
+      "url": "https://www.tiktok.com/@coachdee/video/7300000000000000002",
+      "type": "video",
+      "text": "Full body workout, no equipment.\n\nWarm up 5 min, then 4 rounds:\n- 12 squats\n- 10 push-ups\n- 30 s plank\nRest 60 s between rounds and finish with a slow stretch. Save this for later and tag someone who needs it today. #fitness #homeworkout #nogym #workoutplan #beginner",
+      "lang": "en",
+      "published_at": "2026-11-16T07:30:00.000Z",
+      "author": {
+       "id": "6802",
+       "username": "coachdee",
+       "name": "Coachdee"
+      },
+      "metrics": {
+       "views": 62000,
+       "likes": 5000,
+       "comments": 140,
+       "shares": 360
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ],
+    [
+     {
+      "id": "7300000000000000006",
+      "url": "https://www.tiktok.com/@runclub/video/7300000000000000006",
+      "type": "video",
+      "text": "Sunday long run, 18 km 🏃",
+      "lang": "en",
+      "published_at": "2026-11-18T06:15:00.000Z",
+      "author": {
+       "id": "6806",
+       "username": "runclub",
+       "name": "Runclub"
+      },
+      "metrics": {
+       "views": 7000,
+       "likes": 900,
+       "comments": 31,
+       "shares": 12
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ]
+   ],
+   "creator": [
+    [
+     {
+      "id": "7300000000000000007",
+      "url": "https://www.tiktok.com/@trailkit/video/7300000000000000007",
+      "type": "video",
+      "text": "New tent, first pitch",
+      "lang": "en",
+      "published_at": "2026-11-19T05:00:00.000Z",
+      "author": {
+       "id": "6807",
+       "username": "trailkit",
+       "name": "Trailkit"
+      },
+      "metrics": {
+       "views": 25,
+       "likes": 4,
+       "comments": 1,
+       "shares": 0
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     },
+     {
+      "id": "7300000000000000004",
+      "url": "https://www.tiktok.com/@trailkit/video/7300000000000000004",
+      "type": "video",
+      "text": "Two nights in the hills, what I packed #camping",
+      "lang": "en",
+      "published_at": "2026-11-14T09:30:00.000Z",
+      "author": {
+       "id": "6804",
+       "username": "trailkit",
+       "name": "Trailkit"
+      },
+      "metrics": {
+       "views": 2000,
+       "likes": 151,
+       "comments": 9,
+       "shares": 3
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     },
+     {
+      "id": "7300000000000000005",
+      "url": "https://www.tiktok.com/@trailkit/video/7300000000000000005",
+      "type": "video",
+      "text": "Stove test at 2,000 m",
+      "lang": "en",
+      "published_at": "2026-11-17T18:00:00.000Z",
+      "author": {
+       "id": "6805",
+       "username": "trailkit",
+       "name": "Trailkit"
+      },
+      "metrics": {
+       "views": 40,
+       "likes": 3,
+       "comments": 0,
+       "shares": 0
+      },
+      "hashtags": [
+       "fitness"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}
