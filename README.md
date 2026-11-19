@@ -8,6 +8,9 @@ from cron, or let the included GitHub Action take a snapshot every day and commi
 browser automation, no cookies: the data comes from the [okdata](https://okdata.online/?src=gh-tiktok-hashtag-tracker)
 API at $0.002 per page of videos.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/okdataapi/tiktok-hashtag-tracker/blob/main/tiktok_tracker.ipynb)
+Try it in the browser first: the notebook asks for your key, takes a snapshot, then shows a table and a chart.
+
 Good for: watching a niche hashtag for breakout videos, keeping an eye on rival brands' or partners' accounts,
 measuring how a campaign's videos grow day by day, or building a small dataset to chart.
 
