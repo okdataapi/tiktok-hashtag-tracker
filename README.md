@@ -126,8 +126,8 @@ the API answers from a copy it fetched a little earlier, the log line for that h
 
 | What | Endpoint | Price |
 |---|---|---|
-| One page of about 20 videos under a hashtag | [`tiktok.hashtags.videos.list`](https://okdata.online/apis/tiktok/hashtags/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.002 |
-| One page of about 10 videos from a creator | [`tiktok.users.videos.list`](https://okdata.online/apis/tiktok/users/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.002 |
+| One page of about 20 videos under a hashtag | [`tiktok.hashtags.videos.list`](https://okdata.online/apis/tiktok/hashtags/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0035 |
+| One page of about 10 videos from a creator | [`tiktok.users.videos.list`](https://okdata.online/apis/tiktok/users/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0025 |
 
 One hashtag and three creators, one page each, once a day: 4 calls, $0.008 a day, about $0.24 a month. Before
 calling anything, the script reads the current prices from the public catalog (`GET https://api.okdata.online/v1/catalog`,
