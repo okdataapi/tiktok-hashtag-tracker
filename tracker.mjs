@@ -6,8 +6,8 @@
 // the last run, and the ones that gained the most views between the last two runs. Same flags, same CSV and same
 // report as tracker.py.
 //
-// Data comes from the okdata API (https://okdata.online/?src=gh-tiktok-hashtag-tracker), $0.002 per page of videos.
-// Node 18+, no dependencies. The key goes in the OKDATA_API_KEY environment variable.
+// Data comes from the okdata API (https://okdata.online/?src=gh-tiktok-hashtag-tracker), $0.0025–$0.0035 per
+// page of videos. Node 18+, no dependencies. The key goes in the OKDATA_API_KEY environment variable.
 //
 //   node tracker.mjs --hashtag fitness --creator nasa --creator natgeo
 //   node tracker.mjs --hashtag fitness --pages 3 --dry-run
@@ -25,12 +25,12 @@ const VERSION = '0.1.0';
 const SOURCE = 'gh-tiktok-hashtag-tracker';
 const SIGN_UP = `https://okdata.online/signup/?src=${SOURCE}`;
 const CONSOLE = `https://okdata.online/console/?src=${SOURCE}`;
-const HASHTAG_VIDEOS = 'tiktok.hashtags.videos.list';
-const CREATOR_VIDEOS = 'tiktok.users.videos.list';
+const HASHTAG_VIDEOS = 'tiktok.list.hashtag_videos';
+const CREATOR_VIDEOS = 'tiktok.list.user_videos';
 // Money is kept as whole 1e-8 USD units so sums are exact.
 const UNIT = 100_000_000;
 // Fallback prices (USD) if the free catalog cannot be read; the live catalog wins.
-const PRICES = { [HASHTAG_VIDEOS]: '0.002', [CREATOR_VIDEOS]: '0.002' };
+const PRICES = { [HASHTAG_VIDEOS]: '0.0035', [CREATOR_VIDEOS]: '0.0025' };
 export const FIELDS = ['run_at', 'source', 'video_id', 'url', 'author_username', 'description', 'published_at',
   'views', 'likes', 'comments', 'shares'];
 const COUNTS = ['views', 'likes', 'comments', 'shares'];
@@ -97,7 +97,8 @@ class Okdata {
   async prices() {
     try {
       const body = await requestJson(`${this.api}/v1/catalog`, this.headers(null), this.sleep);
-      const live = new Map(body.data.endpoints.map((e) => [e.id, toUnits(e.maxCharge)]));
+      const live = new Map(body.data.endpoints.flatMap(
+        (e) => [e.id, ...(e.previousIds ?? [])].map((id) => [id, toUnits(e.maxCharge)])));
       for (const [id, fallback] of Object.entries(PRICES)) this.caps[id] = live.get(id) ?? toUnits(fallback);
     } catch {
       this.caps = Object.fromEntries(Object.entries(PRICES).map(([k, v]) => [k, toUnits(v)]));
@@ -406,7 +407,7 @@ const USAGE_LINE = `usage: node tracker.mjs [--hashtag TAG]... [--creator USER].
 `;
 const USAGE = `${USAGE_LINE}
 Track TikTok hashtags and creators: append the latest videos and their counts to a CSV, then report new videos
-and the biggest movers (okdata API, $0.002 per page).
+and the biggest movers (okdata API, $0.0025–$0.0035 per page).
 
   --hashtag TAG   a hashtag to track, with or without # (repeat for more)
   --creator USER  a TikTok username or profile link to track (repeat for more)

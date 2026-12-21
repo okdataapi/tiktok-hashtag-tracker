@@ -28,17 +28,19 @@ describe('tracker.mjs against a mock API', () => {
 
   const hashtagPage = (q) => {
     const pages = API.runs[runIndex].hashtag;
-    return q.cursor === 'p2' ? [200, ok('h', { items: pages[1] })] : [200, ok('h', { items: pages[0], nextCursor: 'p2' })];
+    return q.cursor === 'p2'
+      ? [200, ok('h', { items: pages[1], amount: '0.0035' })]
+      : [200, ok('h', { items: pages[0], nextCursor: 'p2', amount: '0.0035' })];
   };
   const creatorPage = (q) => (q.username === 'trailkit'
-    ? [200, ok('c', { items: API.runs[runIndex].creator[0] })]
+    ? [200, ok('c', { items: API.runs[runIndex].creator[0], amount: '0.0025' })]
     : [404, error('not_found')]);
 
   beforeEach(async () => {
     runIndex = 0;
     api = await startMock({
-      '/v1/tiktok/hashtags/videos/list': hashtagPage,
-      '/v1/tiktok/users/videos/list': creatorPage,
+      '/v1/tiktok/list/hashtag_videos': hashtagPage,
+      '/v1/tiktok/list/user_videos': creatorPage,
     });
     dir = mkdtempSync(join(tmpdir(), 'tracker-'));
     out = join(dir, 'data');
@@ -67,18 +69,18 @@ describe('tracker.mjs against a mock API', () => {
     let r = await runTool(ARGS, { run: 0 });
     assert.equal(r.code, 0, r.log);
     assert.match(r.out, /\(first run\)/);
-    assert.match(r.log, /spent \$0\.006/);
+    assert.match(r.log, /spent \$0\.0095/);
     r = await runTool(ARGS, { run: 1 });
     assert.equal(r.code, 0, r.log);
     assert.equal(readFileSync(join(out, 'snapshots.csv'), 'utf8'), fixture('expected-snapshots.csv'));
     assert.equal(r.out, fixture('expected-report.txt'));
-    const calls = api.paid().filter((c) => c.path.includes('hashtags')).map((c) => c.query);
+    const calls = api.paid().filter((c) => c.path.includes('hashtag_videos')).map((c) => c.query);
     assert.deepEqual(calls.map((q) => q.cursor ?? null), [null, 'p2', null, 'p2']);
     assert.ok(calls.every((q) => q.id === 'fitness' && q.view === 'compact'));
   });
 
   test('dry run needs no key and spends nothing', async () => {
-    api.prices = { 'tiktok.hashtags.videos.list': '0.002', 'tiktok.users.videos.list': '0.003' };
+    api.prices = { 'tiktok.list.hashtag_videos': '0.002', 'tiktok.list.user_videos': '0.003' };
     const r = await runTool([...ARGS, '--dry-run'], { key: '' });
     assert.equal(r.code, 0);
     assert.match(r.log, /up to 4 call\(s\); at most \$0\.01\n/);
@@ -86,10 +88,18 @@ describe('tracker.mjs against a mock API', () => {
     assert.equal(existsSync(out), false);
   });
 
+  test('a price listed under an earlier id is found', async () => {
+    api.prices = { 'tiktok.renamed.hashtag_videos': '0.05' };
+    api.previous = { 'tiktok.renamed.hashtag_videos': ['tiktok.list.hashtag_videos'] };
+    const r = await runTool(['--hashtag', 'fitness', '--dry-run'], { key: '' });
+    assert.equal(r.code, 0);
+    assert.match(r.log, /up to 1 call\(s\); at most \$0\.05\n/);
+  });
+
   test('budget and a missing key stop before any call', async () => {
     let r = await runTool([...ARGS, '--budget', '0.005']);
     assert.equal(r.code, 3);
-    assert.match(r.log, /at most \$0\.008/);
+    assert.match(r.log, /at most \$0\.012/);
     r = await runTool(ARGS, { key: '' });
     assert.equal(r.code, 2);
     assert.match(r.log, /signup\/\?src=gh-tiktok-hashtag-tracker/);
@@ -97,16 +107,16 @@ describe('tracker.mjs against a mock API', () => {
   });
 
   test('a missing creator is skipped, the rest saved, and the exit code says so', async () => {
-    api.routes['/v1/tiktok/users/videos/list'] = () => [404, { ...error('not_found'), charged: true, amount: '0.002' }];
+    api.routes['/v1/tiktok/list/user_videos'] = () => [404, { ...error('not_found'), charged: true, amount: '0.0025' }];
     const r = await runTool(['--hashtag', 'fitness', '--creator', 'nobody_here', '--pages', '1']);
     assert.equal(r.code, 4, r.log);
     assert.match(r.log, /creator:nobody_here: not_found: scripted \(charged: yes\)\. Check the hashtag or username\./);
     assert.match(r.out, /hashtag:fitness {2}2 videos/);
-    assert.match(r.log, /spent \$0\.004/); // the spend follows the amounts the API reports
+    assert.match(r.log, /spent \$0\.006/); // the spend follows the amounts the API reports
   });
 
   test('a failure on page two keeps page one', async () => {
-    api.routes['/v1/tiktok/hashtags/videos/list'] = (q) => (q.cursor ? [502, error('upstream_failed')] : hashtagPage(q));
+    api.routes['/v1/tiktok/list/hashtag_videos'] = (q) => (q.cursor ? [502, error('upstream_failed')] : hashtagPage(q));
     const r = await runTool(['--hashtag', 'fitness', '--creator', 'trailkit', '--pages', '2']);
     assert.equal(r.code, 4, r.log);
     assert.match(r.log, /hashtag:fitness: upstream_failed/);
@@ -116,7 +126,7 @@ describe('tracker.mjs against a mock API', () => {
 
   test('a lost answer is retried with the same Idempotency-Key', async () => {
     const answers = [[503, error('upstream_busy', { retry: 'yes' })]];
-    api.routes['/v1/tiktok/users/videos/list'] = (q) => answers.pop() ?? creatorPage(q);
+    api.routes['/v1/tiktok/list/user_videos'] = (q) => answers.pop() ?? creatorPage(q);
     const r = await runTool(['--creator', 'trailkit']);
     assert.equal(r.code, 0, r.log);
     const [first, second] = api.paid();
@@ -125,12 +135,12 @@ describe('tracker.mjs against a mock API', () => {
   });
 
   test('the budget is also checked before every call', async () => {
-    api.routes['/v1/tiktok/hashtags/videos/list'] = (q) => {
+    api.routes['/v1/tiktok/list/hashtag_videos'] = (q) => {
       const [status, body] = hashtagPage(q);
-      body.meta.billing.amount = '0.004'; // more than the catalog said
+      body.meta.billing.amount = '0.007'; // more than the catalog said
       return [status, body];
     };
-    const r = await runTool(['--hashtag', 'fitness', '--hashtag', 'running', '--pages', '2', '--budget', '0.008']);
+    const r = await runTool(['--hashtag', 'fitness', '--hashtag', 'running', '--pages', '2', '--budget', '0.014']);
     assert.equal(r.code, 1, r.log);
     assert.match(r.log, /hashtag:running: budget_reached/);
     assert.equal(api.paid().length, 2);

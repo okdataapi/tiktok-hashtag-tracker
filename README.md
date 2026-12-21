@@ -6,7 +6,7 @@ comments and shares to a CSV, then tells you which videos are new and which ones
 One Python file (standard library only) and one Node file (no dependencies), same flags, same CSV. Run it by hand,
 from cron, or let the included GitHub Action take a snapshot every day and commit the CSV. No TikTok login, no
 browser automation, no cookies: the data comes from the [okdata](https://okdata.online/?src=gh-tiktok-hashtag-tracker)
-API at $0.002 per page of videos.
+API at $0.0025–$0.0035 per page of videos.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/okdataapi/tiktok-hashtag-tracker/blob/main/tiktok_tracker.ipynb)
 Try it in the browser first: the notebook asks for your key, takes a snapshot, then shows a table and a chart.
@@ -126,10 +126,10 @@ the API answers from a copy it fetched a little earlier, the log line for that h
 
 | What | Endpoint | Price |
 |---|---|---|
-| One page of about 20 videos under a hashtag | [`tiktok.hashtags.videos.list`](https://okdata.online/apis/tiktok/hashtags/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0035 |
-| One page of about 10 videos from a creator | [`tiktok.users.videos.list`](https://okdata.online/apis/tiktok/users/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0025 |
+| One page of about 20 videos under a hashtag | [`tiktok.list.hashtag_videos`](https://okdata.online/apis/tiktok/hashtags/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0035 |
+| One page of about 10 videos from a creator | [`tiktok.list.user_videos`](https://okdata.online/apis/tiktok/users/videos/list/?src=gh-tiktok-hashtag-tracker) | $0.0025 |
 
-One hashtag and three creators, one page each, once a day: 4 calls, $0.008 a day, about $0.24 a month. Before
+One hashtag and three creators, one page each, once a day: 4 calls, $0.011 a day, about $0.33 a month. Before
 calling anything, the script reads the current prices from the public catalog (`GET https://api.okdata.online/v1/catalog`,
 no key needed), prints the most the run can cost and refuses runs over `--budget`. Full price list:
 [prices.json](https://github.com/okdataapi/okdata/blob/main/docs/prices.json).

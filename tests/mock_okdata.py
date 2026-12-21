@@ -37,6 +37,7 @@ class MockOkdata:
     def __init__(self, routes: Dict[str, Handler], prices: Optional[Dict[str, str]] = None) -> None:
         self.routes = routes
         self.prices = prices or {}
+        self.previous: Dict[str, List[str]] = {}  # catalog id -> the previousIds it lists
         self.requests: List[Dict[str, Any]] = []
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         threading.Thread(target=self._server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
@@ -55,7 +56,8 @@ class MockOkdata:
 
     def _answer(self, path: str, query: Dict[str, str], headers: Dict[str, str]) -> Tuple[int, Dict[str, Any]]:
         if path == "/v1/catalog":
-            endpoints = [{"id": k, "maxCharge": v} for k, v in self.prices.items()]
+            endpoints = [{"id": k, "maxCharge": v, "previousIds": self.previous.get(k, [])}
+                         for k, v in self.prices.items()]
             return 200, {"code": "ok", "request_id": "c", "warnings": [], "data": {"endpoints": endpoints}}
         if headers.get("authorization") != f"Bearer {TEST_KEY}":
             return 401, error("unauthorized", retry="after_fix")

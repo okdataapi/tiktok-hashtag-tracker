@@ -31,8 +31,8 @@ ARGS = ["--hashtag", "#Fitness", "--creator", "@TrailKit", "--pages", "2"]
 class TrackerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.run_index = 0
-        self.api = MockOkdata({"/v1/tiktok/hashtags/videos/list": self.hashtag_page,
-                               "/v1/tiktok/users/videos/list": self.creator_page})
+        self.api = MockOkdata({"/v1/tiktok/list/hashtag_videos": self.hashtag_page,
+                               "/v1/tiktok/list/user_videos": self.creator_page})
         tool.API = self.api.url
         self.tmp = tempfile.TemporaryDirectory()
         self.out = Path(self.tmp.name) / "data"
@@ -44,13 +44,13 @@ class TrackerTest(unittest.TestCase):
     def hashtag_page(self, query: dict) -> tuple:
         pages = API["runs"][self.run_index]["hashtag"]
         if query.get("cursor") == "p2":
-            return 200, ok("tiktok.hashtags.videos.list", items=pages[1])
-        return 200, ok("tiktok.hashtags.videos.list", items=pages[0], next_cursor="p2")
+            return 200, ok("tiktok.list.hashtag_videos", items=pages[1], amount="0.0035")
+        return 200, ok("tiktok.list.hashtag_videos", items=pages[0], next_cursor="p2", amount="0.0035")
 
     def creator_page(self, query: dict) -> tuple:
         if query["username"] != "trailkit":
             return 404, error("not_found")
-        return 200, ok("tiktok.users.videos.list", items=API["runs"][self.run_index]["creator"][0])
+        return 200, ok("tiktok.list.user_videos", items=API["runs"][self.run_index]["creator"][0], amount="0.0025")
 
     def run_tool(self, *argv: str, key: str = TEST_KEY, run: int = 0) -> tuple:
         self.run_index = run
@@ -67,12 +67,12 @@ class TrackerTest(unittest.TestCase):
         code, out, log = self.run_tool(*ARGS, run=0)
         self.assertEqual(code, 0, log)
         self.assertIn("(first run)", out)
-        self.assertIn("spent $0.006", log)
+        self.assertIn("spent $0.0095", log)
         code, out, log = self.run_tool(*ARGS, run=1)
         self.assertEqual(code, 0, log)
         self.assertEqual(self.snapshots(), (FIXTURES / "expected-snapshots.csv").read_text(encoding="utf-8"))
         self.assertEqual(out, (FIXTURES / "expected-report.txt").read_text(encoding="utf-8"))
-        hashtag_calls = [r["query"] for r in self.api.paid() if "hashtags" in r["path"]]
+        hashtag_calls = [r["query"] for r in self.api.paid() if "hashtag_videos" in r["path"]]
         self.assertEqual([q.get("cursor") for q in hashtag_calls], [None, "p2", None, "p2"])
         self.assertEqual({q["id"] for q in hashtag_calls}, {"fitness"})
         self.assertTrue(all(q["view"] == "compact" for q in hashtag_calls))
@@ -89,33 +89,40 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(rows[4]["views"], "")  # a hidden count stays empty, not 0
 
     def test_dry_run_needs_no_key_and_spends_nothing(self) -> None:
-        self.api.prices = {"tiktok.hashtags.videos.list": "0.002", "tiktok.users.videos.list": "0.003"}
+        self.api.prices = {"tiktok.list.hashtag_videos": "0.002", "tiktok.list.user_videos": "0.003"}
         code, _, log = self.run_tool(*ARGS, "--dry-run", key="")
         self.assertEqual(code, 0)
         self.assertIn("up to 4 call(s); at most $0.01", log)
         self.assertEqual(self.api.paid(), [])
         self.assertFalse(self.out.exists())
 
+    def test_a_price_listed_under_an_earlier_id_is_found(self) -> None:
+        self.api.prices = {"tiktok.renamed.hashtag_videos": "0.05"}
+        self.api.previous = {"tiktok.renamed.hashtag_videos": [tool.HASHTAG_VIDEOS]}
+        caps = tool.Okdata(None).prices()
+        self.assertEqual(caps[tool.HASHTAG_VIDEOS], Decimal("0.05"))
+        self.assertEqual(caps[tool.CREATOR_VIDEOS], tool.PRICES[tool.CREATOR_VIDEOS])  # not in the catalog
+
     def test_budget_and_missing_key_stop_before_any_call(self) -> None:
         code, _, log = self.run_tool(*ARGS, "--budget", "0.005")
         self.assertEqual(code, 3)
-        self.assertIn("at most $0.008", log)
+        self.assertIn("at most $0.012", log)
         code, _, log = self.run_tool(*ARGS, key="")
         self.assertEqual(code, 2)
         self.assertIn("signup/?src=gh-tiktok-hashtag-tracker", log)
         self.assertEqual(self.api.paid(), [])
 
     def test_a_missing_creator_is_skipped_the_rest_saved_and_the_exit_code_says_so(self) -> None:
-        missing = {**error("not_found"), "charged": True, "amount": "0.002"}
-        self.api.routes["/v1/tiktok/users/videos/list"] = lambda q: (404, missing)
+        missing = {**error("not_found"), "charged": True, "amount": "0.0025"}
+        self.api.routes["/v1/tiktok/list/user_videos"] = lambda q: (404, missing)
         code, out, log = self.run_tool("--hashtag", "fitness", "--creator", "nobody_here", "--pages", "1")
         self.assertEqual(code, 4, log)
         self.assertIn("creator:nobody_here: not_found: scripted (charged: yes). Check the hashtag or username.", log)
         self.assertIn("hashtag:fitness  2 videos", out)
-        self.assertIn("spent $0.004", log)  # the spend follows the amounts the API reports
+        self.assertIn("spent $0.006", log)  # the spend follows the amounts the API reports
 
     def test_a_failure_on_page_two_keeps_page_one(self) -> None:
-        self.api.routes["/v1/tiktok/hashtags/videos/list"] = lambda q: (
+        self.api.routes["/v1/tiktok/list/hashtag_videos"] = lambda q: (
             (502, error("upstream_failed")) if q.get("cursor") else self.hashtag_page(q))
         code, out, log = self.run_tool("--hashtag", "fitness", "--creator", "trailkit", "--pages", "2")
         self.assertEqual(code, 4, log)
@@ -125,7 +132,7 @@ class TrackerTest(unittest.TestCase):
 
     def test_a_lost_answer_is_retried_with_the_same_idempotency_key(self) -> None:
         answers = [(503, error("upstream_busy", retry="yes"))]
-        self.api.routes["/v1/tiktok/users/videos/list"] = lambda q: answers.pop() if answers else self.creator_page(q)
+        self.api.routes["/v1/tiktok/list/user_videos"] = lambda q: answers.pop() if answers else self.creator_page(q)
         code, _, log = self.run_tool("--creator", "trailkit")
         self.assertEqual(code, 0, log)
         first, second = self.api.paid()
@@ -135,11 +142,11 @@ class TrackerTest(unittest.TestCase):
     def test_the_budget_is_also_checked_before_every_call(self) -> None:
         def pricey(q: dict) -> tuple:
             status, body = self.hashtag_page(q)
-            body["meta"]["billing"]["amount"] = "0.004"  # more than the catalog said
+            body["meta"]["billing"]["amount"] = "0.007"  # more than the catalog said
             return status, body
-        self.api.routes["/v1/tiktok/hashtags/videos/list"] = pricey
+        self.api.routes["/v1/tiktok/list/hashtag_videos"] = pricey
         code, out, log = self.run_tool("--hashtag", "fitness", "--hashtag", "running", "--pages", "2",
-                                       "--budget", "0.008")
+                                       "--budget", "0.014")
         self.assertEqual(code, 1, log)
         self.assertIn("hashtag:running: budget_reached", log)
         self.assertEqual(len(self.api.paid()), 2)

@@ -6,8 +6,8 @@ Each run fetches the latest videos under the hashtags and from the creators you 
 the last run, and the ones that gained the most views between the last two runs. Run it every day from cron or
 GitHub Actions and the CSV becomes a time series you can chart.
 
-Data comes from the okdata API (https://okdata.online/?src=gh-tiktok-hashtag-tracker), $0.002 per page of videos.
-Python 3.9+, standard library only. The key goes in the OKDATA_API_KEY environment variable.
+Data comes from the okdata API (https://okdata.online/?src=gh-tiktok-hashtag-tracker), $0.0025–$0.0035 per page
+of videos. Python 3.9+, standard library only. The key goes in the OKDATA_API_KEY environment variable.
 
     python3 tracker.py --hashtag fitness --creator nasa --creator natgeo
     python3 tracker.py --hashtag fitness --pages 3 --dry-run
@@ -36,10 +36,10 @@ SOURCE = "gh-tiktok-hashtag-tracker"
 SIGN_UP = f"https://okdata.online/signup/?src={SOURCE}"
 CONSOLE = f"https://okdata.online/console/?src={SOURCE}"
 API = os.environ.get("OKDATA_BASE_URL", "https://api.okdata.online").rstrip("/")
-HASHTAG_VIDEOS = "tiktok.hashtags.videos.list"
-CREATOR_VIDEOS = "tiktok.users.videos.list"
+HASHTAG_VIDEOS = "tiktok.list.hashtag_videos"
+CREATOR_VIDEOS = "tiktok.list.user_videos"
 # Fallback prices (USD) if the free catalog cannot be read; the live catalog wins.
-PRICES = {HASHTAG_VIDEOS: Decimal("0.002"), CREATOR_VIDEOS: Decimal("0.002")}
+PRICES = {HASHTAG_VIDEOS: Decimal("0.0035"), CREATOR_VIDEOS: Decimal("0.0025")}
 FIELDS = ["run_at", "source", "video_id", "url", "author_username", "description", "published_at",
           "views", "likes", "comments", "shares"]
 COUNTS = ("views", "likes", "comments", "shares")
@@ -95,7 +95,8 @@ class Okdata:
         """Current prices from the free catalog (no key needed); the built-in table if it cannot be read."""
         try:
             data = request_json(f"{API}/v1/catalog", self._headers(None), self.sleep)["data"]
-            live = {e["id"]: dollars(e.get("maxCharge")) for e in data["endpoints"]}
+            live = {name: dollars(e.get("maxCharge")) for e in data["endpoints"]
+                    for name in [e["id"], *(e.get("previousIds") or [])]}
             self.caps = {k: live.get(k) or v for k, v in PRICES.items()}
         except (ApiError, KeyError, TypeError, AttributeError):
             self.caps = dict(PRICES)
@@ -466,7 +467,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         allow_abbrev=False,
         description="Track TikTok hashtags and creators: append the latest videos and their counts to a CSV, "
-                    "then report new videos and the biggest movers (okdata API, $0.002 per page).")
+                    "then report new videos and the biggest movers (okdata API, $0.0025–$0.0035 per page).")
     p.add_argument("--hashtag", action="append", type=hashtag, metavar="TAG",
                    help="a hashtag to track, with or without # (repeat for more)")
     p.add_argument("--creator", action="append", type=creator, metavar="USER",

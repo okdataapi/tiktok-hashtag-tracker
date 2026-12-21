@@ -28,7 +28,7 @@ export function error(code, { retry = 'no' } = {}) {
 }
 
 export async function startMock(routes, prices = {}) {
-  const mock = { routes, prices, requests: [] };
+  const mock = { routes, prices, previous: {}, requests: [] };
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const query = Object.fromEntries(url.searchParams);
@@ -36,7 +36,8 @@ export async function startMock(routes, prices = {}) {
     let status = 200;
     let body;
     if (url.pathname === '/v1/catalog') {
-      const endpoints = Object.entries(mock.prices).map(([id, maxCharge]) => ({ id, maxCharge }));
+      const endpoints = Object.entries(mock.prices)
+        .map(([id, maxCharge]) => ({ id, maxCharge, previousIds: mock.previous[id] ?? [] }));
       body = { code: 'ok', request_id: 'c', warnings: [], data: { endpoints } };
     } else if (req.headers.authorization !== `Bearer ${TEST_KEY}`) {
       [status, body] = [401, error('unauthorized', { retry: 'after_fix' })];
